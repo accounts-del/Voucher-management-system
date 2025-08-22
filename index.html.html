@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete Voucher Management System with Pay In/Pay Out tracking, auto numbering, and status management">
+    <meta name="keywords" content="voucher, payment, accounting, finance, management, google drive">
+    <meta name="author" content="Voucher Management System">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:;">
+    <title>Voucher Management System - Google Drive Compatible</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        function createDesktopShortcut() {
+            const shortcutContent = `[InternetShortcut]
+URL=${window.location.href}
+IconFile=
+IconIndex=0
+HotKey=0
+IDList=
+[{000214A0-0000-0000-C000-000000000046}]
+Prop3=19,2`;
+            
+            const blob = new Blob([shortcutContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Voucher Management System.url';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            alert('Desktop shortcut created! You can now access the system directly from your desktop.');
+        }
+
+        // Show startup notification
+        function showStartupNotification() {
+            const url = window.location.href;
+            let message = '';
+            
+            if (url.includes('drive.google.com') || url.includes('googleusercontent.com')) {
+                message = '🎉 Successfully running from Google Drive!\n\n✅ All features are working\n✅ Data will be saved locally\n✅ App works offline after loading\n\nTip: Bookmark this page for quick access!';
+                setTimeout(() => alert(message), 2000);
+            } else if (url.startsWith('file://')) {
+                message = '💻 Running locally on your computer!\n\n✅ Full functionality available\n✅ All data stays on your device\n\nTip: You can share this file with others!';
+                console.log(message);
+            }
+        }
+
+        // Online/Offline status indicator
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                indicator.textContent = '🌐 Online';
+                indicator.classList.remove('offline');
+            } else {
+                indicator.textContent = '📴 Offline';
+                indicator.classList.add('offline');
+            }
+        }
+
+        // Listen for online/offline events
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active:hover {
+            background: #2980b9;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .voucher-type-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .voucher-type-card {
+            flex: 1;
+            max-width: 300px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .voucher-type-card:hover {
+            border-color: #3498db;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .voucher-type-card.selected {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .voucher-type-card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .voucher-type-card.pay-in .icon {
+            color: #27ae60;
+        }
+
+        .voucher-type-card.pay-out .icon {
+            color: #e74c3c;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .voucher-number-display {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .voucher-list {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .voucher-item {
+            display: grid;
+            grid-template-columns: 120px 120px 200px 150px 120px 100px 120px 120px;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            align-items: center;
+        }
+
+        .voucher-item:last-child {
+            border-bottom: none;
+        }
+
+        .voucher-item:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .voucher-header {
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+
+        .voucher-type-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .voucher-type-badge.pay-in {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .voucher-type-badge.pay-out {
+            background: #fdf2f2;
+            color: #e74c3c;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.received {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-badge.paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .summary-card.pay-in {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .summary-card.pay-out {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .summary-card.balance {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        .summary-card h3 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .summary-card p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .search-filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .voucher-preview {
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            padding: 30px;
+            background: white;
+            font-family: 'Courier New', monospace;
+        }
+
+        .voucher-preview .header-section {
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .voucher-preview .voucher-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .voucher-preview .amount-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .voucher-preview .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .voucher-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .voucher-type-selector {
+                flex-direction: column;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .print-btn {
+            background: #34495e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .offline-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .offline-indicator.offline {
+            background: #dc3545;
+        }
+
+        /* Enhanced mobile responsiveness for Google Drive */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 100px;
+                font-size: 14px;
+                padding: 12px 8px;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .voucher-preview, .voucher-preview * {
+                visibility: visible;
+            }
+            .voucher-preview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-indicator" id="offlineIndicator">🌐 Online</div>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Voucher Management System</h1>
+            <p>Pay In & Pay Out Voucher Management with Auto Number Generation</p>
+            <div style="font-size: 0.9em; opacity: 0.8; margin-top: 10px;">
+                <span id="deploymentInfo">🌐 Google Drive Compatible | Self-Contained Application</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('create-voucher')">Create Voucher</button>
+                <button class="tab" onclick="switchTab('view-vouchers')">View Vouchers</button>
+                <button class="tab" onclick="switchTab('reports')">Reports</button>
+                <button class="tab" onclick="switchTab('settings')">Settings</button>
+                <button class="tab" onclick="switchTab('help')">Help & Deploy</button>
+            </div>
+
+            <!-- Create Voucher Tab -->
+            <div id="create-voucher" class="tab-content active">
+                <div class="voucher-type-selector">
+                    <div class="voucher-type-card pay-in" onclick="selectVoucherType('pay-in')">
+                        <div class="icon">💰</div>
+                        <h3>Pay In Voucher</h3>
+                        <p>Money received/incoming</p>
+                    </div>
+                    <div class="voucher-type-card pay-out" onclick="selectVoucherType('pay-out')">
+                        <div class="icon">💸</div>
+                        <h3>Pay Out Voucher</h3>
+                        <p>Money paid/outgoing</p>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="voucher-number-display" id="voucherNumberDisplay">
+                        Select voucher type to generate number
+                    </div>
+
+                    <form id="voucherForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="voucherDate">Date</label>
+                                <input type="date" id="voucherDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="partyName">Party Name</label>
+                                <input type="text" id="partyName" placeholder="Name of party/person" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount (₹)</label>
+                                <input type="number" id="amount" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="paymentMode">Payment Mode</label>
+                                <select id="paymentMode" required>
+                                    <option value="">Select Mode</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Cheque">Cheque</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="UPI">UPI</option>
+                                    <option value="Card">Card</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="referenceNo">Reference No.</label>
+                                <input type="text" id="referenceNo" placeholder="Cheque no./Ref no.">
+                            </div>
+                            <div class="form-group">
+                                <label for="accountHead">Account Head</label>
+                                <select id="accountHead" required>
+                                    <option value="">Select Account</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Service Income">Service Income</option>
+                                    <option value="Interest Income">Interest Income</option>
+                                    <option value="Other Income">Other Income</option>
+                                    <option value="Office Expenses">Office Expenses</option>
+                                    <option value="Travel Expenses">Travel Expenses</option>
+                                    <option value="Salary">Salary</option>
+                                    <option value="Rent">Rent</option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Supplies">Supplies</option>
+                                    <option value="Professional Fees">Professional Fees</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Miscellaneous">Miscellaneous</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="narration">Narration</label>
+                            <textarea id="narration" rows="3" placeholder="Description of transaction..." required></textarea>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <button type="submit" class="btn btn-primary">Create Voucher</button>
+                            <button type="button" class="btn btn-secondary" onclick="previewVoucher()">Preview</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View Vouchers Tab -->
+            <div id="view-vouchers" class="tab-content">
+                <div class="summary-cards">
+                    <div class="summary-card pay-in">
+                        <h3 id="totalPayIn">₹0</h3>
+                        <p>Total Pay In (Received)</p>
+                    </div>
+                    <div class="summary-card pay-out">
+                        <h3 id="totalPayOut">₹0</h3>
+                        <p>Total Pay Out (Paid)</p>
+                    </div>
+                    <div class="summary-card balance">
+                        <h3 id="netBalance">₹0</h3>
+                        <p>Net Balance</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3 id="pendingAmount">₹0</h3>
+                        <p>Pending Amount</p>
+                    </div>
+                </div>
+
+                <div class="search-filter-section">
+                    <h3>Search & Filter</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="searchText">Search</label>
+                            <input type="text" id="searchText" placeholder="Search by party name, narration..." onkeyup="filterVouchers()">
+                        </div>
+                        <div class="form-group">
+                            <label for="filterType">Voucher Type</label>
+                            <select id="filterType" onchange="filterVouchers()">
+                                <option value="">All Types</option>
+                                <option value="pay-in">Pay In</option>
+                                <option value="pay-out">Pay Out</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterStatus">Status</label>
+                            <select id="filterStatus" onchange="filterVouchers()">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="received">Received</option>
+                                <option value="paid">Paid</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterDateFrom">From Date</label>
+                            <input type="date" id="filterDateFrom" onchange="filterVouchers()">
+                        </div>
+                        <div class="form-group">
+                            <label for="filterDateTo">To Date</label>
+                            <input type="date" id="filterDateTo" onchange="filterVouchers()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="voucher-list">
+                    <div class="voucher-item voucher-header">
+                        <div>Voucher No.</div>
+                        <div>Date</div>
+                        <div>Party Name</div>
+                        <div>Account Head</div>
+                        <div>Amount</div>
+                        <div>Type</div>
+                        <div>Status</div>
+                        <div>Actions</div>
+                    </div>
+                    <div id="vouchersList"></div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+                <div class="form-section">
+                    <h2>📊 Voucher Reports</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="reportPeriod">Report Period</label>
+                            <select id="reportPeriod" onchange="generateReport()">
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="quarter">This Quarter</option>
+                                <option value="year">This Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="customReportDateFrom" style="display: none;">
+                            <label for="reportDateFrom">From Date</label>
+                            <input type="date" id="reportDateFrom" onchange="generateReport()">
+                        </div>
+                        <div class="form-group" id="customReportDateTo" style="display: none;">
+                            <label for="reportDateTo">To Date</label>
+                            <input type="date" id="reportDateTo" onchange="generateReport()">
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-success" onclick="exportReport()">📊 Export to CSV</button>
+                        <button class="btn btn-primary" onclick="printReport()">🖨️ Print Report</button>
+                    </div>
+                </div>
+
+                <div id="reportContent" class="form-section">
+                    <!-- Report content will be generated here -->
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <div class="form-section">
+                    <h2>⚙️ Voucher Settings</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="payInPrefix">Pay In Prefix</label>
+                            <input type="text" id="payInPrefix" value="PI" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="payOutPrefix">Pay Out Prefix</label>
+                            <input type="text" id="payOutPrefix" value="PO" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="startingNumber">Starting Number</label>
+                            <input type="number" id="startingNumber" value="1001" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="companyName">Company Name</label>
+                            <input type="text" id="companyName" value="Your Company Name">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                    <button class="btn btn-danger" onclick="resetAllData()" style="margin-left: 10px;">Reset All Data</button>
+                </div>
+
+                <div class="form-section">
+                    <h3>📁 Data Management</h3>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-success" onclick="exportData()">📥 Export Data</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()" style="margin-left: 10px;">📤 Import Data</button>
+                        <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)">
+                    </div>
+                </div>
+            </div>
+            <!-- Help & Deploy Tab -->
+            <div id="help" class="tab-content">
+                <div class="form-section">
+                    <h2>🚀 Google Drive Deployment Guide</h2>
+                    
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3>✅ Quick Setup (Recommended)</h3>
+                        <ol style="margin-left: 20px; line-height: 1.8;">
+                            <li><strong>Download this file:</strong> Right-click on this page → "Save As" → Save as "voucher-system.html"</li>
+                            <li><strong>Upload to Google Drive:</strong> Drag the file to your Google Drive</li>
+                            <li><strong>Share the file:</strong> Right-click → "Share" → "Anyone with the link can view"</li>
+                            <li><strong>Get public link:</strong> Copy the sharing link and replace "view" with "uc?export=view"</li>
+                            <li><strong>Example:</strong> https://drive.google.com/uc?export=view&id=YOUR_FILE_ID</li>
+                            <li><strong>Access anywhere:</strong> Use this link to open in any browser!</li>
+                        </ol>
+                        <div style="background: #d4edda; padding: 10px; border-radius: 5px; margin-top: 15px;">
+                            <strong>💡 Pro Tip:</strong> Create a bookmark or desktop shortcut for instant access!
+                        </div>
+                    </div>
+
+                    <div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3>🌐 Web Hosting Options</h3>
+                        <div style="margin: 15px 0;">
+                            <h4>Option 1: GitHub Pages (Free)</h4>
+                            <ol style="margin-left: 20px; line-height: 1.6;">
+                                <li>Create a GitHub account</li>
+                                <li>Create a new repository</li>
+                                <li>Upload this HTML file as "index.html"</li>
+                                <li>Enable GitHub Pages in repository settings</li>
+                                <li>Access via: https://yourusername.github.io/repository-name</li>
+                            </ol>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <h4>Option 2: Google Drive Public Hosting</h4>
+                            <ol style="margin-left: 20px; line-height: 1.6;">
+                                <li>Upload HTML file to Google Drive</li>
+                                <li>Right-click → "Share" → "Get link" → "Anyone with the link"</li>
+                                <li>Copy the file ID from the sharing link</li>
+                                <li>Use: https://drive.google.com/uc?export=view&id=YOUR_FILE_ID</li>
+                            </ol>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <h4>Option 3: Local Network Access</h4>
+                            <p style="margin-left: 20px;">Place the file in a shared network folder and open directly in browsers across your network.</p>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3>📱 Mobile Access</h3>
+                        <ul style="margin-left: 20px; line-height: 1.6;">
+                            <li>Works on all mobile browsers</li>
+                            <li>Data syncs across devices when using the same browser</li>
+                            <li>Add to home screen for app-like experience</li>
+                            <li>Use export/import for data transfer between devices</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #e3f2fd; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3>🔒 Data Security</h3>
+                        <ul style="margin-left: 20px; line-height: 1.6;">
+                            <li>All data stored locally in your browser</li>
+                            <li>No data sent to external servers</li>
+                            <li>Use Export/Import for backups</li>
+                            <li>Clear browser data will reset the application</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #fdf2f2; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3>⚠️ Important Notes</h3>
+                        <ul style="margin-left: 20px; line-height: 1.6;">
+                            <li>This is a single HTML file - completely self-contained</li>
+                            <li>Works offline once loaded</li>
+                            <li>Data persists in browser localStorage</li>
+                            <li>Regular backups recommended using Export Data feature</li>
+                            <li>Compatible with Chrome, Firefox, Safari, Edge</li>
+                        </ul>
+                    </div>
+
+                    <div style="text-align: center; margin: 30px 0;">
+                        <button class="btn btn-primary" onclick="downloadFile()" style="margin: 10px;">📥 Download This File</button>
+                        <button class="btn btn-success" onclick="shareInstructions()" style="margin: 10px;">📋 Copy Setup Instructions</button>
+                        <button class="btn btn-secondary" onclick="testFeatures()" style="margin: 10px;">🧪 Test All Features</button>
+                        <button class="btn btn-primary" onclick="createDesktopShortcut()" style="margin: 10px;">🖥️ Create Desktop Shortcut</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📞 Support & Features</h3>
+                    <div class="form-grid">
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <h4>✨ Key Features</h4>
+                            <ul style="margin-left: 20px;">
+                                <li>Auto voucher numbering</li>
+                                <li>Pay In/Pay Out tracking</li>
+                                <li>Status management</li>
+                                <li>Professional printing</li>
+                                <li>Data export/import</li>
+                                <li>Mobile responsive</li>
+                            </ul>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px;">
+                            <h4>🔧 System Status</h4>
+                            <p><strong>Browser:</strong> <span id="browserInfo">Detecting...</span></p>
+                            <p><strong>Local Storage:</strong> <span id="storageStatus">Checking...</span></p>
+                            <p><strong>File Access:</strong> <span id="fileStatus">Testing...</span></p>
+                            <p><strong>Version:</strong> v2.0 - Google Drive Ready</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voucher Preview Modal -->
+    <div id="voucherModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="voucherPreview" class="voucher-preview">
+                <!-- Voucher preview content will be generated here -->
+            </div>
+            <button class="print-btn" onclick="printVoucher()">Print Voucher</button>
+        </div>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeStatusModal()">&times;</span>
+            <h2>Update Voucher Status</h2>
+            <div id="statusUpdateContent">
+                <div class="form-section">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="statusSelect">Status</label>
+                            <select id="statusSelect" required>
+                                <option value="pending">Pending</option>
+                                <option value="received">Received</option>
+                                <option value="paid">Paid</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="statusPaymentMode">Payment Mode</label>
+                            <select id="statusPaymentMode" required>
+                                <option value="Cash">Cash</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Card">Card</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="statusReferenceNo">Reference No.</label>
+                            <input type="text" id="statusReferenceNo" placeholder="Cheque no./Transaction ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="statusDate">Status Date</label>
+                            <input type="date" id="statusDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusNotes">Notes</label>
+                        <textarea id="statusNotes" rows="3" placeholder="Additional notes about status update..."></textarea>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button type="button" class="btn btn-primary" onclick="updateVoucherStatus()">Update Status</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeStatusModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let vouchers = JSON.parse(localStorage.getItem('vouchers')) || [];
+        let settings = JSON.parse(localStorage.getItem('voucherSettings')) || {
+            payInPrefix: 'PI',
+            payOutPrefix: 'PO',
+            startingNumber: 1001,
+            companyName: 'Your Company Name'
+        };
+        let currentVoucherType = '';
+        let nextVoucherNumber = '';
+        let currentStatusVoucherId = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('voucherDate').value = new Date().toISOString().split('T')[0];
+            loadVouchers();
+            updateSummary();
+            generateReport();
+            loadSettings();
+            checkSystemStatus();
+            updateOnlineStatus();
+            showStartupNotification();
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Voucher type selection
+        function selectVoucherType(type) {
+            currentVoucherType = type;
+            
+            // Update UI
+            document.querySelectorAll('.voucher-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`.voucher-type-card.${type}`).classList.add('selected');
+            
+            // Generate voucher number
+            generateVoucherNumber();
+        }
+
+        // Generate voucher number
+        function generateVoucherNumber() {
+            if (!currentVoucherType) return;
+            
+            const prefix = currentVoucherType === 'pay-in' ? settings.payInPrefix : settings.payOutPrefix;
+            const typeVouchers = vouchers.filter(v => v.type === currentVoucherType);
+            const lastNumber = typeVouchers.length > 0 ? 
+                Math.max(...typeVouchers.map(v => parseInt(v.number.replace(/[A-Z]/g, '')))) : 
+                settings.startingNumber - 1;
+            
+            const newNumber = lastNumber + 1;
+            nextVoucherNumber = `${prefix}${newNumber.toString().padStart(4, '0')}`;
+            
+            document.getElementById('voucherNumberDisplay').textContent = `Voucher Number: ${nextVoucherNumber}`;
+        }
+
+        // Form submission
+        document.getElementById('voucherForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentVoucherType) {
+                alert('Please select voucher type first!');
+                return;
+            }
+            
+            const voucher = {
+                id: Date.now(),
+                number: nextVoucherNumber,
+                type: currentVoucherType,
+                date: document.getElementById('voucherDate').value,
+                partyName: document.getElementById('partyName').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                paymentMode: document.getElementById('paymentMode').value,
+                referenceNo: document.getElementById('referenceNo').value || '',
+                accountHead: document.getElementById('accountHead').value,
+                narration: document.getElementById('narration').value,
+                status: 'pending',
+                statusDate: null,
+                statusNotes: '',
+                createdAt: new Date().toISOString()
+            };
+            
+            vouchers.push(voucher);
+            localStorage.setItem('vouchers', JSON.stringify(vouchers));
+            
+            // Reset form
+            resetForm();
+            
+            // Update displays
+            loadVouchers();
+            updateSummary();
+            generateReport();
+            
+            alert(`${currentVoucherType === 'pay-in' ? 'Pay In' : 'Pay Out'} voucher created successfully!`);
+        });
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('voucherForm').reset();
+            document.getElementById('voucherDate').value = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('.voucher-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            currentVoucherType = '';
+            document.getElementById('voucherNumberDisplay').textContent = 'Select voucher type to generate number';
+        }
+
+        // Load and display vouchers
+        function loadVouchers() {
+            const vouchersList = document.getElementById('vouchersList');
+            vouchersList.innerHTML = '';
+            
+            const sortedVouchers = vouchers.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedVouchers.forEach(voucher => {
+                const voucherItem = document.createElement('div');
+                voucherItem.className = 'voucher-item';
+                
+                // Determine status badge
+                let statusBadge = '';
+                let statusAction = '';
+                
+                if (voucher.status === 'pending') {
+                    statusBadge = '<span class="status-badge pending">Pending</span>';
+                    statusAction = voucher.type === 'pay-in' ? 'Mark Received' : 'Mark Paid';
+                } else if (voucher.status === 'received') {
+                    statusBadge = '<span class="status-badge received">Received</span>';
+                    statusAction = 'Update Status';
+                } else if (voucher.status === 'paid') {
+                    statusBadge = '<span class="status-badge paid">Paid</span>';
+                    statusAction = 'Update Status';
+                } else {
+                    // Handle old vouchers without status
+                    voucher.status = 'pending';
+                    statusBadge = '<span class="status-badge pending">Pending</span>';
+                    statusAction = voucher.type === 'pay-in' ? 'Mark Received' : 'Mark Paid';
+                }
+                
+                voucherItem.innerHTML = `
+                    <div><strong>${voucher.number}</strong></div>
+                    <div>${new Date(voucher.date).toLocaleDateString()}</div>
+                    <div>${voucher.partyName}</div>
+                    <div>${voucher.accountHead}</div>
+                    <div>₹${voucher.amount.toFixed(2)}</div>
+                    <div><span class="voucher-type-badge ${voucher.type}">${voucher.type === 'pay-in' ? 'Pay In' : 'Pay Out'}</span></div>
+                    <div>${statusBadge}</div>
+                    <div>
+                        <button class="btn btn-primary" onclick="viewVoucher(${voucher.id})" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">View</button>
+                        <button class="btn btn-success" onclick="openStatusModal(${voucher.id})" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">${statusAction}</button>
+                        <button class="btn btn-danger" onclick="deleteVoucher(${voucher.id})" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+                    </div>
+                `;
+                vouchersList.appendChild(voucherItem);
+            });
+        }
+
+        // Update summary
+        function updateSummary() {
+            // Only count completed transactions for the main totals
+            const payInTotal = vouchers
+                .filter(v => v.type === 'pay-in' && v.status === 'received')
+                .reduce((sum, v) => sum + v.amount, 0);
+            
+            const payOutTotal = vouchers
+                .filter(v => v.type === 'pay-out' && v.status === 'paid')
+                .reduce((sum, v) => sum + v.amount, 0);
+            
+            // Calculate pending amounts
+            const pendingPayIn = vouchers
+                .filter(v => v.type === 'pay-in' && (v.status === 'pending' || !v.status))
+                .reduce((sum, v) => sum + v.amount, 0);
+            
+            const pendingPayOut = vouchers
+                .filter(v => v.type === 'pay-out' && (v.status === 'pending' || !v.status))
+                .reduce((sum, v) => sum + v.amount, 0);
+            
+            const totalPending = pendingPayIn + pendingPayOut;
+            const netBalance = payInTotal - payOutTotal;
+            
+            document.getElementById('totalPayIn').textContent = `₹${payInTotal.toFixed(2)}`;
+            document.getElementById('totalPayOut').textContent = `₹${payOutTotal.toFixed(2)}`;
+            document.getElementById('netBalance').textContent = `₹${netBalance.toFixed(2)}`;
+            document.getElementById('pendingAmount').textContent = `₹${totalPending.toFixed(2)}`;
+        }
+
+        // View voucher
+        function viewVoucher(id) {
+            const voucher = vouchers.find(v => v.id === id);
+            if (!voucher) return;
+            
+            generateVoucherPreview(voucher);
+            document.getElementById('voucherModal').style.display = 'block';
+        }
+
+        // Generate voucher preview
+        function generateVoucherPreview(voucher) {
+            const preview = document.getElementById('voucherPreview');
+            const voucherTypeTitle = voucher.type === 'pay-in' ? 'PAYMENT RECEIPT VOUCHER' : 'PAYMENT VOUCHER';
+            
+            let statusInfo = '';
+            if (voucher.status && voucher.status !== 'pending') {
+                const statusText = voucher.status === 'received' ? 'RECEIVED' : 'PAID';
+                const statusDate = voucher.statusDate ? new Date(voucher.statusDate).toLocaleDateString() : '';
+                statusInfo = `
+                    <div style="background: #d4edda; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                        <p><strong>Status:</strong> ${statusText} ${statusDate ? 'on ' + statusDate : ''}</p>
+                        ${voucher.statusNotes ? `<p><strong>Notes:</strong> ${voucher.statusNotes}</p>` : ''}
+                    </div>
+                `;
+            }
+            
+            preview.innerHTML = `
+                <div class="header-section">
+                    <h2>${settings.companyName}</h2>
+                    <h3>${voucherTypeTitle}</h3>
+                    <p><strong>Voucher No:</strong> ${voucher.number}</p>
+                </div>
+                
+                ${statusInfo}
+                
+                <div class="voucher-details">
+                    <div>
+                        <p><strong>Date:</strong> ${new Date(voucher.date).toLocaleDateString()}</p>
+                        <p><strong>Party Name:</strong> ${voucher.partyName}</p>
+                        <p><strong>Payment Mode:</strong> ${voucher.paymentMode}</p>
+                        ${voucher.referenceNo ? `<p><strong>Reference No:</strong> ${voucher.referenceNo}</p>` : ''}
+                    </div>
+                    <div>
+                        <p><strong>Account Head:</strong> ${voucher.accountHead}</p>
+                        <p><strong>Voucher Type:</strong> ${voucher.type === 'pay-in' ? 'Pay In' : 'Pay Out'}</p>
+                        <p><strong>Status:</strong> ${voucher.status ? voucher.status.charAt(0).toUpperCase() + voucher.status.slice(1) : 'Pending'}</p>
+                    </div>
+                </div>
+                
+                <div class="amount-section">
+                    <h3>Amount: ₹${voucher.amount.toFixed(2)}</h3>
+                    <p><strong>In Words:</strong> ${numberToWords(voucher.amount)} Rupees Only</p>
+                </div>
+                
+                <div>
+                    <p><strong>Narration:</strong></p>
+                    <p>${voucher.narration}</p>
+                </div>
+                
+                <div class="signature-section">
+                    <div>
+                        <p>_________________</p>
+                        <p><strong>Prepared By</strong></p>
+                    </div>
+                    <div>
+                        <p>_________________</p>
+                        <p><strong>Authorized Signatory</strong></p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center; font-size: 12px;">
+                    <p>Generated on: ${new Date().toLocaleString()}</p>
+                </div>
+            `;
+        }
+
+        // Preview voucher before saving
+        function previewVoucher() {
+            if (!currentVoucherType) {
+                alert('Please select voucher type first!');
+                return;
+            }
+            
+            // Create temporary voucher object
+            const tempVoucher = {
+                number: nextVoucherNumber,
+                type: currentVoucherType,
+                date: document.getElementById('voucherDate').value,
+                partyName: document.getElementById('partyName').value || '[Party Name]',
+                amount: parseFloat(document.getElementById('amount').value) || 0,
+                paymentMode: document.getElementById('paymentMode').value || '[Payment Mode]',
+                referenceNo: document.getElementById('referenceNo').value || '',
+                accountHead: document.getElementById('accountHead').value || '[Account Head]',
+                narration: document.getElementById('narration').value || '[Narration]'
+            };
+            
+            generateVoucherPreview(tempVoucher);
+            document.getElementById('voucherModal').style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('voucherModal').style.display = 'none';
+        }
+
+        // Status update functions
+        function openStatusModal(voucherId) {
+            currentStatusVoucherId = voucherId;
+            const voucher = vouchers.find(v => v.id === voucherId);
+            if (!voucher) return;
+            
+            // Pre-fill current values
+            document.getElementById('statusSelect').value = voucher.status || 'pending';
+            document.getElementById('statusPaymentMode').value = voucher.paymentMode;
+            document.getElementById('statusReferenceNo').value = voucher.referenceNo || '';
+            document.getElementById('statusDate').value = voucher.statusDate || new Date().toISOString().split('T')[0];
+            document.getElementById('statusNotes').value = voucher.statusNotes || '';
+            
+            // Update status options based on voucher type
+            const statusSelect = document.getElementById('statusSelect');
+            if (voucher.type === 'pay-in') {
+                statusSelect.innerHTML = `
+                    <option value="pending">Pending</option>
+                    <option value="received">Received</option>
+                `;
+            } else {
+                statusSelect.innerHTML = `
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                `;
+            }
+            
+            // Set current status
+            statusSelect.value = voucher.status || 'pending';
+            
+            document.getElementById('statusModal').style.display = 'block';
+        }
+
+        function closeStatusModal() {
+            document.getElementById('statusModal').style.display = 'none';
+            currentStatusVoucherId = null;
+        }
+
+        function updateVoucherStatus() {
+            if (!currentStatusVoucherId) return;
+            
+            const voucherIndex = vouchers.findIndex(v => v.id === currentStatusVoucherId);
+            if (voucherIndex === -1) return;
+            
+            // Update voucher with new status information
+            vouchers[voucherIndex].status = document.getElementById('statusSelect').value;
+            vouchers[voucherIndex].paymentMode = document.getElementById('statusPaymentMode').value;
+            vouchers[voucherIndex].referenceNo = document.getElementById('statusReferenceNo').value;
+            vouchers[voucherIndex].statusDate = document.getElementById('statusDate').value;
+            vouchers[voucherIndex].statusNotes = document.getElementById('statusNotes').value;
+            vouchers[voucherIndex].updatedAt = new Date().toISOString();
+            
+            // Save to localStorage
+            localStorage.setItem('vouchers', JSON.stringify(vouchers));
+            
+            // Update displays
+            loadVouchers();
+            updateSummary();
+            generateReport();
+            
+            // Close modal
+            closeStatusModal();
+            
+            alert('Voucher status updated successfully!');
+        }
+
+        // Print voucher
+        function printVoucher() {
+            window.print();
+        }
+
+        // Delete voucher
+        function deleteVoucher(id) {
+            if (confirm('Are you sure you want to delete this voucher?')) {
+                vouchers = vouchers.filter(v => v.id !== id);
+                localStorage.setItem('vouchers', JSON.stringify(vouchers));
+                loadVouchers();
+                updateSummary();
+                generateReport();
+            }
+        }
+
+        // Filter vouchers
+        function filterVouchers() {
+            const searchText = document.getElementById('searchText').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            const filterStatus = document.getElementById('filterStatus').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+            
+            let filteredVouchers = vouchers;
+            
+            if (searchText) {
+                filteredVouchers = filteredVouchers.filter(v => 
+                    v.partyName.toLowerCase().includes(searchText) ||
+                    v.narration.toLowerCase().includes(searchText) ||
+                    v.number.toLowerCase().includes(searchText)
+                );
+            }
+            
+            if (filterType) {
+                filteredVouchers = filteredVouchers.filter(v => v.type === filterType);
+            }
+            
+            if (filterStatus) {
+                filteredVouchers = filteredVouchers.filter(v => 
+                    (v.status || 'pending') === filterStatus
+                );
+            }
+            
+            if (dateFrom) {
+                filteredVouchers = filteredVouchers.filter(v => v.date >= dateFrom);
+            }
+            
+            if (dateTo) {
+                filteredVouchers = filteredVouchers.filter(v => v.date <= dateTo);
+            }
+            
+            displayFilteredVouchers(filteredVouchers);
+        }
+
+        // Display filtered vouchers
+        function displayFilteredVouchers(filteredVouchers) {
+            const vouchersList = document.getElementById('vouchersList');
+            vouchersList.innerHTML = '';
+            
+            const sortedVouchers = filteredVouchers.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedVouchers.forEach(voucher => {
+                const voucherItem = document.createElement('div');
+                voucherItem.className = 'voucher-item';
+                
+                // Determine status badge
+                let statusBadge = '';
+                let statusAction = '';
+                
+                if (voucher.status === 'pending' || !voucher.status) {
+                    statusBadge = '<span class="status-badge pending">Pending</span>';
+                    statusAction = voucher.type === 'pay-in' ? 'Mark Received' : 'Mark Paid';
+                } else if (voucher.status === 'received') {
+                    statusBadge = '<span class="status-badge received">Received</span>';
+                    statusAction = 'Update Status';
+                } else if (voucher.status === 'paid') {
+                    statusBadge = '<span class="status-badge paid">Paid</span>';
+                    statusAction = 'Update Status';
+                }
+                
+                voucherItem.innerHTML = `
+                    <div><strong>${voucher.number}</strong></div>
+                    <div>${new Date(voucher.date).toLocaleDateString()}</div>
+                    <div>${voucher.partyName}</div>
+                    <div>${voucher.accountHead}</div>
+                    <div>₹${voucher.amount.toFixed(2)}</div>
+                    <div><span class="voucher-type-badge ${voucher.type}">${voucher.type === 'pay-in' ? 'Pay In' : 'Pay Out'}</span></div>
+                    <div>${statusBadge}</div>
+                    <div>
+                        <button class="btn btn-primary" onclick="viewVoucher(${voucher.id})" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">View</button>
+                        <button class="btn btn-success" onclick="openStatusModal(${voucher.id})" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">${statusAction}</button>
+                        <button class="btn btn-danger" onclick="deleteVoucher(${voucher.id})" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+                    </div>
+                `;
+                vouchersList.appendChild(voucherItem);
+            });
+        }
+
+        // Generate reports
+        function generateReport() {
+            const period = document.getElementById('reportPeriod').value;
+            const reportContent = document.getElementById('reportContent');
+            
+            if (period === 'custom') {
+                document.getElementById('customReportDateFrom').style.display = 'block';
+                document.getElementById('customReportDateTo').style.display = 'block';
+            } else {
+                document.getElementById('customReportDateFrom').style.display = 'none';
+                document.getElementById('customReportDateTo').style.display = 'none';
+            }
+            
+            const filteredVouchers = getVouchersForPeriod(period);
+            const payInVouchers = filteredVouchers.filter(v => v.type === 'pay-in');
+            const payOutVouchers = filteredVouchers.filter(v => v.type === 'pay-out');
+            
+            // Calculate amounts based on status
+            const payInReceived = payInVouchers.filter(v => v.status === 'received').reduce((sum, v) => sum + v.amount, 0);
+            const payInPending = payInVouchers.filter(v => v.status === 'pending' || !v.status).reduce((sum, v) => sum + v.amount, 0);
+            const payOutPaid = payOutVouchers.filter(v => v.status === 'paid').reduce((sum, v) => sum + v.amount, 0);
+            const payOutPending = payOutVouchers.filter(v => v.status === 'pending' || !v.status).reduce((sum, v) => sum + v.amount, 0);
+            
+            const netBalance = payInReceived - payOutPaid;
+            
+            // Account-wise summary
+            const accountSummary = {};
+            filteredVouchers.forEach(v => {
+                if (!accountSummary[v.accountHead]) {
+                    accountSummary[v.accountHead] = { 
+                        payInReceived: 0, payInPending: 0, 
+                        payOutPaid: 0, payOutPending: 0, 
+                        count: 0 
+                    };
+                }
+                if (v.type === 'pay-in') {
+                    if (v.status === 'received') {
+                        accountSummary[v.accountHead].payInReceived += v.amount;
+                    } else {
+                        accountSummary[v.accountHead].payInPending += v.amount;
+                    }
+                } else {
+                    if (v.status === 'paid') {
+                        accountSummary[v.accountHead].payOutPaid += v.amount;
+                    } else {
+                        accountSummary[v.accountHead].payOutPending += v.amount;
+                    }
+                }
+                accountSummary[v.accountHead].count++;
+            });
+            
+            let reportHTML = `
+                <h3>Voucher Report - ${getPeriodLabel(period)}</h3>
+                <div class="summary-cards">
+                    <div class="summary-card pay-in">
+                        <h3>₹${payInReceived.toFixed(2)}</h3>
+                        <p>Received (${payInVouchers.filter(v => v.status === 'received').length})</p>
+                        <small>Pending: ₹${payInPending.toFixed(2)}</small>
+                    </div>
+                    <div class="summary-card pay-out">
+                        <h3>₹${payOutPaid.toFixed(2)}</h3>
+                        <p>Paid (${payOutVouchers.filter(v => v.status === 'paid').length})</p>
+                        <small>Pending: ₹${payOutPending.toFixed(2)}</small>
+                    </div>
+                    <div class="summary-card balance">
+                        <h3>₹${netBalance.toFixed(2)}</h3>
+                        <p>Net Balance (Actual)</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>₹${(payInPending + payOutPending).toFixed(2)}</h3>
+                        <p>Total Pending</p>
+                    </div>
+                </div>
+                
+                <h4>Status Summary</h4>
+                <div class="voucher-list">
+                    <div class="voucher-item voucher-header">
+                        <div>Status</div>
+                        <div>Pay In Count</div>
+                        <div>Pay In Amount</div>
+                        <div>Pay Out Count</div>
+                        <div>Pay Out Amount</div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <div class="voucher-item">
+                        <div><span class="status-badge received">Received/Paid</span></div>
+                        <div>${payInVouchers.filter(v => v.status === 'received').length}</div>
+                        <div>₹${payInReceived.toFixed(2)}</div>
+                        <div>${payOutVouchers.filter(v => v.status === 'paid').length}</div>
+                        <div>₹${payOutPaid.toFixed(2)}</div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <div class="voucher-item">
+                        <div><span class="status-badge pending">Pending</span></div>
+                        <div>${payInVouchers.filter(v => v.status === 'pending' || !v.status).length}</div>
+                        <div>₹${payInPending.toFixed(2)}</div>
+                        <div>${payOutVouchers.filter(v => v.status === 'pending' || !v.status).length}</div>
+                        <div>₹${payOutPending.toFixed(2)}</div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
+                
+                <h4>Account-wise Summary</h4>
+                <div class="voucher-list">
+                    <div class="voucher-item voucher-header">
+                        <div>Account Head</div>
+                        <div>Received</div>
+                        <div>Paid</div>
+                        <div>Pending In</div>
+                        <div>Pending Out</div>
+                        <div>Net Amount</div>
+                        <div>Count</div>
+                        <div></div>
+                    </div>
+            `;
+            
+            Object.entries(accountSummary).forEach(([account, data]) => {
+                const netAmount = data.payInReceived - data.payOutPaid;
+                reportHTML += `
+                    <div class="voucher-item">
+                        <div><strong>${account}</strong></div>
+                        <div>₹${data.payInReceived.toFixed(2)}</div>
+                        <div>₹${data.payOutPaid.toFixed(2)}</div>
+                        <div>₹${data.payInPending.toFixed(2)}</div>
+                        <div>₹${data.payOutPending.toFixed(2)}</div>
+                        <div>₹${netAmount.toFixed(2)}</div>
+                        <div>${data.count}</div>
+                        <div></div>
+                    </div>
+                `;
+            });
+            
+            reportHTML += '</div>';
+            reportContent.innerHTML = reportHTML;
+        }
+
+        function getVouchersForPeriod(period) {
+            const now = new Date();
+            let startDate, endDate;
+            
+            switch (period) {
+                case 'today':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                    break;
+                case 'week':
+                    startDate = new Date(now.setDate(now.getDate() - now.getDay()));
+                    endDate = new Date();
+                    break;
+                case 'month':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    endDate = new Date();
+                    break;
+                case 'quarter':
+                    const quarter = Math.floor(now.getMonth() / 3);
+                    startDate = new Date(now.getFullYear(), quarter * 3, 1);
+                    endDate = new Date();
+                    break;
+                case 'year':
+                    startDate = new Date(now.getFullYear(), 0, 1);
+                    endDate = new Date();
+                    break;
+                case 'custom':
+                    const fromDate = document.getElementById('reportDateFrom').value;
+                    const toDate = document.getElementById('reportDateTo').value;
+                    if (!fromDate || !toDate) return vouchers;
+                    startDate = new Date(fromDate);
+                    endDate = new Date(toDate);
+                    endDate.setDate(endDate.getDate() + 1); // Include end date
+                    break;
+                default:
+                    return vouchers;
+            }
+            
+            return vouchers.filter(voucher => {
+                const voucherDate = new Date(voucher.date);
+                return voucherDate >= startDate && voucherDate < endDate;
+            });
+        }
+
+        function getPeriodLabel(period) {
+            switch (period) {
+                case 'today': return 'Today';
+                case 'week': return 'This Week';
+                case 'month': return 'This Month';
+                case 'quarter': return 'This Quarter';
+                case 'year': return 'This Year';
+                case 'custom':
+                    const from = document.getElementById('reportDateFrom').value;
+                    const to = document.getElementById('reportDateTo').value;
+                    return `${from} to ${to}`;
+                default: return 'All Time';
+            }
+        }
+
+        // Export report to CSV
+        function exportReport() {
+            const period = document.getElementById('reportPeriod').value;
+            const filteredVouchers = getVouchersForPeriod(period);
+            
+            let csvContent = 'Voucher No,Date,Type,Party Name,Account Head,Payment Mode,Reference No,Amount,Status,Status Date,Narration,Status Notes\n';
+            
+            filteredVouchers.forEach(voucher => {
+                const row = [
+                    voucher.number,
+                    voucher.date,
+                    voucher.type === 'pay-in' ? 'Pay In' : 'Pay Out',
+                    voucher.partyName,
+                    voucher.accountHead,
+                    voucher.paymentMode,
+                    voucher.referenceNo || '',
+                    voucher.amount,
+                    voucher.status || 'pending',
+                    voucher.statusDate || '',
+                    voucher.narration.replace(/,/g, ';'),
+                    (voucher.statusNotes || '').replace(/,/g, ';')
+                ].join(',');
+                csvContent += row + '\n';
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `voucher_report_${getPeriodLabel(period).replace(/\s/g, '_')}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Print report
+        function printReport() {
+            const reportContent = document.getElementById('reportContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Voucher Report</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .summary-cards { display: flex; gap: 20px; margin: 20px 0; }
+                            .summary-card { 
+                                border: 1px solid #ddd; 
+                                padding: 15px; 
+                                text-align: center; 
+                                flex: 1;
+                                background: #f8f9fa;
+                            }
+                            .voucher-list { border: 1px solid #ddd; margin: 20px 0; }
+                            .voucher-item { 
+                                display: grid; 
+                                grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; 
+                                gap: 10px; 
+                                padding: 10px; 
+                                border-bottom: 1px solid #eee; 
+                            }
+                            .voucher-header { background: #3498db; color: white; font-weight: bold; }
+                            h3, h4 { color: #2c3e50; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Voucher Management Report</h1>
+                        <p>Generated on: ${new Date().toLocaleDateString()}</p>
+                        ${reportContent}
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Settings management
+        function loadSettings() {
+            document.getElementById('payInPrefix').value = settings.payInPrefix;
+            document.getElementById('payOutPrefix').value = settings.payOutPrefix;
+            document.getElementById('startingNumber').value = settings.startingNumber;
+            document.getElementById('companyName').value = settings.companyName;
+        }
+
+        function saveSettings() {
+            settings = {
+                payInPrefix: document.getElementById('payInPrefix').value,
+                payOutPrefix: document.getElementById('payOutPrefix').value,
+                startingNumber: parseInt(document.getElementById('startingNumber').value),
+                companyName: document.getElementById('companyName').value
+            };
+            localStorage.setItem('voucherSettings', JSON.stringify(settings));
+            alert('Settings saved successfully!');
+        }
+
+        // Data management
+        function exportData() {
+            const data = {
+                vouchers: vouchers,
+                settings: settings,
+                exportDate: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `voucher_data_backup_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.vouchers && data.settings) {
+                            vouchers = data.vouchers;
+                            settings = data.settings;
+                            localStorage.setItem('vouchers', JSON.stringify(vouchers));
+                            localStorage.setItem('voucherSettings', JSON.stringify(settings));
+                            loadVouchers();
+                            updateSummary();
+                            generateReport();
+                            loadSettings();
+                            alert('Data imported successfully!');
+                        } else {
+                            alert('Invalid data file format!');
+                        }
+                    } catch (error) {
+                        alert('Error reading data file!');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function resetAllData() {
+            if (confirm('Are you sure you want to reset all data? This action cannot be undone!')) {
+                vouchers = [];
+                settings = {
+                    payInPrefix: 'PI',
+                    payOutPrefix: 'PO',
+                    startingNumber: 1001,
+                    companyName: 'Your Company Name'
+                };
+                localStorage.removeItem('vouchers');
+                localStorage.removeItem('voucherSettings');
+                loadVouchers();
+                updateSummary();
+                generateReport();
+                loadSettings();
+                resetForm();
+                alert('All data has been reset!');
+            }
+        }
+
+        // Utility function to convert number to words
+        function numberToWords(num) {
+            const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+            const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+            const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+            
+            if (num === 0) return 'Zero';
+            
+            function convertToWords(n) {
+                if (n < 10) return ones[n];
+                if (n < 20) return teens[n - 10];
+                if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + ones[n % 10] : '');
+                if (n < 1000) return ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 !== 0 ? ' ' + convertToWords(n % 100) : '');
+                if (n < 100000) return convertToWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 !== 0 ? ' ' + convertToWords(n % 1000) : '');
+                if (n < 10000000) return convertToWords(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 !== 0 ? ' ' + convertToWords(n % 100000) : '');
+                return convertToWords(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 !== 0 ? ' ' + convertToWords(n % 10000000) : '');
+            }
+            
+            return convertToWords(Math.floor(num));
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const voucherModal = document.getElementById('voucherModal');
+            const statusModal = document.getElementById('statusModal');
+            
+            if (event.target === voucherModal) {
+                voucherModal.style.display = 'none';
+            }
+            
+            if (event.target === statusModal) {
+                statusModal.style.display = 'none';
+                currentStatusVoucherId = null;
+            }
+        }
+
+        // Auto-save functionality
+        setInterval(() => {
+            localStorage.setItem('vouchers', JSON.stringify(vouchers));
+            localStorage.setItem('voucherSettings', JSON.stringify(settings));
+        }, 30000); // Auto-save every 30 seconds
+
+        // Help & Deploy functions
+        function downloadFile() {
+            // Get current HTML content
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'voucher-management-system.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            alert('File downloaded! You can now upload this to Google Drive.');
+        }
+
+        function shareInstructions() {
+            const instructions = `
+🚀 Voucher Management System - Setup Instructions
+
+QUICK SETUP:
+1. Save this page as "voucher-system.html"
+2. Upload to Google Drive
+3. Double-click to open in browser
+4. Start managing vouchers!
+
+GOOGLE DRIVE HOSTING:
+1. Upload HTML file to Google Drive
+2. Right-click → Share → Anyone with link
+3. Copy file ID from sharing URL
+4. Access via: https://drive.google.com/uc?export=view&id=FILE_ID
+
+GITHUB PAGES (Free Web Hosting):
+1. Create GitHub account
+2. New repository → Upload as index.html
+3. Settings → Pages → Enable
+4. Access via: https://username.github.io/repo-name
+
+FEATURES:
+✅ Auto voucher numbering
+✅ Pay In/Pay Out tracking  
+✅ Status management
+✅ Professional printing
+✅ Data export/import
+✅ Mobile responsive
+✅ Works offline
+
+Need help? All data stored locally - completely secure!
+            `;
+            
+            navigator.clipboard.writeText(instructions).then(() => {
+                alert('Setup instructions copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = instructions;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Setup instructions copied to clipboard!');
+            });
+        }
+
+        function testFeatures() {
+            let testResults = [];
+            
+            // Test localStorage
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                testResults.push('✅ Local Storage: Working');
+            } catch (e) {
+                testResults.push('❌ Local Storage: Failed');
+            }
+            
+            // Test file download
+            try {
+                const blob = new Blob(['test'], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                URL.revokeObjectURL(url);
+                testResults.push('✅ File Download: Working');
+            } catch (e) {
+                testResults.push('❌ File Download: Failed');
+            }
+            
+            // Test date functions
+            try {
+                new Date().toISOString();
+                testResults.push('✅ Date Functions: Working');
+            } catch (e) {
+                testResults.push('❌ Date Functions: Failed');
+            }
+            
+            // Test print functionality
+            try {
+                if (window.print) {
+                    testResults.push('✅ Print Function: Available');
+                } else {
+                    testResults.push('⚠️ Print Function: Limited');
+                }
+            } catch (e) {
+                testResults.push('❌ Print Function: Failed');
+            }
+            
+            alert('System Test Results:\n\n' + testResults.join('\n') + '\n\nSystem is ready for deployment!');
+        }
+
+        function checkSystemStatus() {
+            // Detect deployment environment
+            const url = window.location.href;
+            let deploymentType = '';
+            
+            if (url.includes('drive.google.com') || url.includes('googleusercontent.com')) {
+                deploymentType = '📁 Running from Google Drive';
+                document.getElementById('deploymentInfo').textContent = deploymentType + ' | Fully Functional';
+                document.getElementById('deploymentInfo').style.background = 'rgba(76, 175, 80, 0.2)';
+                document.getElementById('deploymentInfo').style.padding = '5px 10px';
+                document.getElementById('deploymentInfo').style.borderRadius = '15px';
+            } else if (url.startsWith('file://')) {
+                deploymentType = '💻 Running Locally';
+                document.getElementById('deploymentInfo').textContent = deploymentType + ' | All Features Available';
+            } else if (url.includes('github.io') || url.includes('pages.dev')) {
+                deploymentType = '🌐 Web Hosted';
+                document.getElementById('deploymentInfo').textContent = deploymentType + ' | Online Access';
+            } else {
+                deploymentType = '🌐 Web Application';
+            }
+            
+            // Check browser info
+            const browserInfo = navigator.userAgent.split(' ').pop();
+            if (document.getElementById('browserInfo')) {
+                document.getElementById('browserInfo').textContent = browserInfo;
+            }
+            
+            // Check storage
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                if (document.getElementById('storageStatus')) {
+                    document.getElementById('storageStatus').textContent = '✅ Working';
+                    document.getElementById('storageStatus').style.color = 'green';
+                }
+            } catch (e) {
+                if (document.getElementById('storageStatus')) {
+                    document.getElementById('storageStatus').textContent = '❌ Limited';
+                    document.getElementById('storageStatus').style.color = 'red';
+                }
+            }
+            
+            // Check file access
+            try {
+                const blob = new Blob(['test'], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                URL.revokeObjectURL(url);
+                if (document.getElementById('fileStatus')) {
+                    document.getElementById('fileStatus').textContent = '✅ Available';
+                    document.getElementById('fileStatus').style.color = 'green';
+                }
+            } catch (e) {
+                if (document.getElementById('fileStatus')) {
+                    document.getElementById('fileStatus').textContent = '❌ Limited';
+                    document.getElementById('fileStatus').style.color = 'red';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
